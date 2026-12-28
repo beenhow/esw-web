@@ -7,27 +7,43 @@
 <style>
   html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#F4F6FA}
   iframe#esw{display:block;border:0;width:100%;height:100%}
+  #boot{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+        font:14px/1.6 -apple-system,'Segoe UI','Microsoft YaHei',sans-serif;color:#6B7280;background:#F4F6FA}
 </style>
 </head>
 <body>
+<div id="boot">ESW 正在加载…</div>
 <iframe id="esw" title="ESW"></iframe>
-<script>window.__P = [];</script>
-<script src="p01.js"></script>
-<script src="p02.js"></script>
-<script src="p03.js"></script>
-<script src="p04.js"></script>
-<script src="p05.js"></script>
-<script src="p06.js"></script>
-<script src="p07.js"></script>
-<script src="p08.js"></script>
-<script src="p09.js"></script>
-<script src="p10.js"></script>
-<script src="p11.js"></script>
-<script src="p12.js"></script>
-<script src="p13.js"></script>
 <script>
 (function () {
-  document.getElementById('esw').srcdoc = window.__P.join('');
+  var N = 13;
+  var CDN = 'https://fastly.jsdelivr.net/gh/beenhow/esw-web@0ea6804c20bca87c71db394c845468cad4bb8086/';
+  window.__P = [];
+  var done = 0;
+  function finish() {
+    var html = window.__P.slice(1).join('');
+    var boot = document.getElementById('boot');
+    if (boot) boot.parentNode.removeChild(boot);
+    document.getElementById('esw').srcdoc = html;
+  }
+  function tick() {
+    if (++done === N) finish();
+  }
+  function add(i) {
+    var name = 'p' + (i < 10 ? '0' + i : i) + '.js';
+    var s = document.createElement('script');
+    s.src = CDN + name;
+    s.onload = tick;
+    s.onerror = function () {
+      var t = document.createElement('script');
+      t.src = name;               /* 回退到同站（Pages） */
+      t.onload = tick;
+      t.onerror = tick;
+      document.head.appendChild(t);
+    };
+    document.head.appendChild(s);
+  }
+  for (var i = 1; i <= N; i++) add(i);
 })();
 </script>
 </body>
